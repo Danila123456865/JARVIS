@@ -1,3 +1,4 @@
+
 import os
 import re
 import time
@@ -58,6 +59,7 @@ def find_yandex():
 
 def open_site(url):
     browser = find_yandex()
+
     if browser:
         subprocess.Popen([browser, url])
     else:
@@ -95,21 +97,25 @@ def find_music_shortcut():
         for root, dirs, files in os.walk(folder):
             for file in files:
                 name = file.lower()
+
                 if file.endswith(".lnk") and (
                     "яндекс музыка" in name
                     or "yandex music" in name
                     or "yandexmusic" in name
                 ):
                     return os.path.join(root, file)
+
     return None
 
 
 def open_music():
     shortcut = find_music_shortcut()
+
     if shortcut:
         os.startfile(shortcut)
     else:
         open_site("https://music.yandex.ru")
+
     speak("Открываю Яндекс Музыку.")
 
 
@@ -118,12 +124,15 @@ def open_music():
 def media_key(key):
     try:
         KEYEVENTF_KEYUP = 0x0002
+
         ctypes.windll.user32.keybd_event(key, 0, 0, 0)
         time.sleep(0.08)
         ctypes.windll.user32.keybd_event(
             key, 0, KEYEVENTF_KEYUP, 0
         )
+
         return True
+
     except Exception as error:
         print("Ошибка управления музыкой:", error)
         return False
@@ -212,6 +221,7 @@ def listen():
         ) as stream:
 
             noise_samples = []
+
             for _ in range(10):
                 data, _ = stream.read(BLOCK_SIZE)
                 noise_samples.append(np.abs(data).mean())
@@ -222,6 +232,7 @@ def listen():
             while True:
                 data, _ = stream.read(BLOCK_SIZE)
                 volume = np.abs(data).mean()
+
                 audio_blocks.append(data.copy())
 
                 if volume > threshold:
@@ -249,9 +260,11 @@ def listen():
             text = recognizer.recognize_google(
                 audio, language="ru-RU"
             )
+
             print("Ты:", text)
             result = normalize(text)
             print("Команда:", result)
+
             return result
 
         except sr.UnknownValueError:
@@ -315,6 +328,7 @@ def execute_command(command):
 
     # ПОДТВЕРЖДЕНИЕ
     if pending_action:
+
         if command in ["да", "подтверждаю"]:
             action = pending_action
             pending_action = None
@@ -322,12 +336,15 @@ def execute_command(command):
             if action == "shutdown":
                 speak("Компьютер выключится через 30 секунд.")
                 subprocess.run(["shutdown", "/s", "/t", "30"])
+
             elif action == "restart":
                 speak("Компьютер перезагрузится через 30 секунд.")
                 subprocess.run(["shutdown", "/r", "/t", "30"])
+
             elif action == "close_browser":
                 close_process("browser.exe")
                 speak("Закрываю Яндекс Браузер.")
+
             return True
 
         if command in ["нет", "отмена", "отмени"]:
@@ -546,6 +563,7 @@ def execute_command(command):
     for phrase in search_phrases:
         if command.startswith(phrase):
             query = command[len(phrase):].strip()
+
             if query:
                 url = "https://yandex.ru/search/?text=" + quote_plus(query)
                 open_site(url)
